@@ -1,0 +1,29 @@
+name: Manual build with artifact upload
+
+# Custom wrapper that triggers the full flutter-build.yml pipeline
+# (which is only `workflow_call`-triggerable upstream) via
+# workflow_dispatch, and forces `upload-artifact: true` so the resulting
+# Windows / macOS / Linux binaries become downloadable from the run.
+#
+# Usage: Actions tab -> "Manual build with artifact upload" -> Run workflow.
+# Time: ~40-60 min wall-clock (Windows x64 flutter is typically the
+# critical path). Other targets may fail if repo secrets
+# (MACOS_P12_BASE64, ANDROID_SIGNING_KEY, ...) are unset - that's fine,
+# fail-fast is disabled and Windows artifacts still upload.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload-tag:
+        description: "Release tag name to use for artifact naming"
+        type: string
+        required: false
+        default: "manual"
+
+jobs:
+  run:
+    uses: ./.github/workflows/flutter-build.yml
+    with:
+      upload-artifact: true
+      upload-tag: ${{ inputs.upload-tag }}
+    secrets: inherit
